@@ -18,25 +18,34 @@ ln -s ~/Projects/hermes-visualize ~/.hermes/plugins/visualize
 hermes plugins enable visualize
 ```
 
-Then start a new chat. To remove: `hermes plugins disable visualize`, then delete the link. Switch both tools off
-without removing it in `hermes tools` (toolset `visualize`).
+The tools and hooks load on enable; the desktop half's backend route (`/api/plugins/visualize/`) needs a gateway
+restart. In the app, switch **Visualize** on under Capabilities → Plugins (desktop halves start off). Then start a new
+chat.
+
+A Desktop app on another machine loads desktop halves from that machine's `~/.hermes/desktop-plugins/`: copy
+`desktop/plugin.js` to `~/.hermes/desktop-plugins/visualize/plugin.js` there.
+
+To remove: `hermes plugins disable visualize`, then delete the link. Switch both tools off without removing it in
+`hermes tools` (toolset `visualize`).
 
 ## Where it draws
 
 | Surface | What you get |
 | --- | --- |
-| Desktop, Webapp | An HTML card (`::preview`), themed by the app. Confirm works. An answered card stays marked "Sent". |
-| Conduit (phone) | Native `conduit_show` cards, because a preview page can't send from Conduit. No radar or grid: scores are text. Two questions per card, each card with its own Confirm. Scatter plots and lines over 24 points become tables. |
+| Desktop and Webapp, desktop half on | Native card (`::visualize`), sent answers stay marked. |
+| Desktop and Webapp, desktop half off or absent | HTML card (`::preview`). Confirm works, 500 characters a send. |
+| Conduit (phone) | Native `conduit_show` cards. No radar or grid: scores are text. Two questions per card, each card with its own Confirm. Scatter plots and lines over 24 points become tables. |
 | Terminal, messaging | Markdown. |
 
-The surface is guessed from the connection, and the agent can set it (`surface`).
+The surface is guessed from the connection, and the agent can set it (`surface`). "Desktop half on" means one pinged
+this host in the last 20 minutes, so with two apps open where only one has it, the other shows the `::visualize` line.
+A chat made on desktop and opened on the phone has no phone card for that line.
 
 ## Differences from the Pi Roam version
 
 - One switch for both tools, not one each.
 - A card is a file in `$HERMES_HOME/plugin-data/visualize/`; a copy of the chat on another machine needs the host.
-- A send is 500 characters at most, so a long set of picks is shortened to numbers, and "Something else" is limited.
-- A desktop card is at most 1200 px tall and scrolls beyond that.
+- The `::preview` fallback sends at most 500 characters, so a long set of picks is shortened, and is at most 1200 px tall.
 
 ## Test
 

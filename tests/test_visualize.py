@@ -85,6 +85,18 @@ class Sent(Base):
         self.assertIn('value="neither, wait"', html)
         self.assertEqual(html.count('aria-pressed="true" style'), 1)
 
+    def test_the_desktop_half_gets_its_own_line_and_the_answers(self):
+        data = Path(self.tmp.name) / "plugin-data" / "visualize"
+        self.assertIn("::preview", json.loads(plugin.choose(FIXTURES["choose"]))["do_next"])
+        (data / "desktop-seen").touch()
+        result = json.loads(plugin.choose(FIXTURES["choose"]))
+        identifier = Path(result["file"]).stem.removeprefix("choose-")
+        self.assertIn(f'::visualize{{id="{identifier}"}}', result["do_next"])
+        first = FIXTURES["choose"]["questions"][0]
+        plugin.mark_sent(user_message=f"Visualize {identifier}:\n1. Go with: {first['options'][0]['name']}\n2. Go with: Managed")
+        card = json.loads((data / f"{identifier}.json").read_text())
+        self.assertEqual(card["sent"], [{"name": first["options"][0]["name"]}, {"name": "Managed"}])
+
     def test_other_messages_are_left_alone(self):
         for message in ("hello", "Visualize 000000000000:\n1. Go with: x", None, [{"type": "text"}]):
             self.assertIsNone(plugin.mark_sent(user_message=message))

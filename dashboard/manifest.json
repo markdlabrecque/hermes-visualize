@@ -1,0 +1,8 @@
+{
+  "name": "visualize",
+  "label": "Visualize",
+  "description": "Hands Visualize's desktop half the cards the tools made.",
+  "version": "0.2.0",
+  "tab": { "path": "/visualize", "hidden": true },
+  "api": "plugin_api.py"
+}

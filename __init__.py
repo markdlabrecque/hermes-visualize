@@ -6,6 +6,7 @@ import json
 import logging
 import re
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -69,9 +70,27 @@ def detect_surface() -> str:
     return "desktop"
 
 
-def _directive(path: Path) -> dict:
-    line = f'::preview{{file="{path}"}}'
-    return {"surface": "desktop", "file": str(path), "do_next": (
+# The desktop half pings every 10 minutes while it is loaded and on.
+DESKTOP_FRESH_SECONDS = 20 * 60
+
+
+def _native() -> bool:
+    try:
+        return time.time() - (_data_dir() / "desktop-seen").stat().st_mtime < DESKTOP_FRESH_SECONDS
+    except OSError:
+        return False
+
+
+def _write(kind: str, identifier: str, args: dict, html: str) -> dict:
+    """Keep a card for the desktop half (`<id>.json`) and as a page, and say which line draws it."""
+    folder = _data_dir()
+    card = {"kind": kind, "args": {k: v for k, v in args.items() if k != "surface"}, "sent": None}
+    (folder / f"{identifier}.json").write_text(json.dumps(card), encoding="utf-8")
+    path = folder / f"{kind}-{identifier}.html"
+    path.write_text(html, encoding="utf-8")
+    native = _native()
+    line = f'::visualize{{id="{identifier}"}}' if native else f'::preview{{file="{path}"}}'
+    return {"surface": "desktop", "native": native, "file": str(path), "do_next": (
         f"Put this line alone on its own line in your reply: {line}\nAdd at most two lines; don't repeat what it shows.")}
 
 
@@ -102,9 +121,7 @@ def explain(args: dict, **_) -> str:
             return _board(conduit.explanation(args))
         if surface == "text":
             return _markdown(text.explanation(args))
-        path = _data_dir() / f"explain-{uuid.uuid4().hex[:12]}.html"
-        path.write_text(page.explanation(args), encoding="utf-8")
-        return _directive(path)
+        return _write("explain", uuid.uuid4().hex[:12], args, page.explanation(args))
 
     return _run(args, spec.explain_problem, build)
 
@@ -117,11 +134,7 @@ def choose(args: dict, **_) -> str:
             return _board(conduit.choice(identifier, questions))
         if surface == "text":
             return _markdown(text.choice(questions))
-        folder = _data_dir()
-        (folder / f"choose-{identifier}.json").write_text(json.dumps(questions), encoding="utf-8")
-        path = folder / f"choose-{identifier}.html"
-        path.write_text(page.choice(identifier, questions), encoding="utf-8")
-        return _directive(path)
+        return _write("choose", identifier, args, page.choice(identifier, questions))
 
     return _run(args, spec.choose_problem, build)
 
@@ -157,10 +170,14 @@ def mark_sent(user_message=None, **_):
             return None
         identifier, body = match.groups()
         folder = _data_dir()
-        questions = json.loads((folder / f"choose-{identifier}.json").read_text(encoding="utf-8"))
+        card = json.loads((folder / f"{identifier}.json").read_text(encoding="utf-8"))
+        if card["kind"] != "choose":
+            return None
+        questions = card["args"]["questions"]
         answers = parse_reply(body, questions)
         if answers is None:
             return None
+        (folder / f"{identifier}.json").write_text(json.dumps({**card, "sent": answers}), encoding="utf-8")
         (folder / f"choose-{identifier}.html").write_text(page.choice(identifier, questions, answers), encoding="utf-8")
         return {"context": SENT_CONTEXT}
     except FileNotFoundError:
