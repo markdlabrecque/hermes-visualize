@@ -1,0 +1,35 @@
+{
+  "choose": {
+    "questions": [
+      {
+        "question": "Where should the port live?",
+        "criteria": ["Reach", "Simplicity"],
+        "options": [
+          {"name": "Plain plugin", "scores": [4, 5], "gets": "One install, works from any app", "gives": "No native desktop card", "default": true},
+          {"name": "Desktop plugin", "scores": [2, 3], "gets": "Native rendering on desktop", "gives": "Nothing on the phone"}
+        ]
+      },
+      {
+        "question": "Which database for the side project?",
+        "criteria": ["Speed", "Cost savings", "Ops ease"],
+        "options": [
+          {"name": "SQLite", "scores": [4, 5, 5], "gets": "No server to run", "gives": "Single writer", "default": true},
+          {"name": "Postgres", "scores": [5, 3, 2], "gets": "Concurrency", "gives": "A server to keep up"},
+          {"name": "Managed", "scores": [4, 2, 4], "gets": "Backups done", "gives": "Monthly bill"}
+        ]
+      }
+    ]
+  },
+  "explain": {
+    "title": "Sample data: build times",
+    "answer": "These are made-up numbers that exercise each figure kind.",
+    "blocks": [
+      {"heading": "Headline", "takeaway": "The two figures that decide it.", "figure": {"kind": "numbers", "items": [{"value": "42 s", "label": "Median build"}, {"value": "3x", "label": "Speed-up"}]}},
+      {"heading": "By step", "takeaway": "Tests take most of the time.", "figure": {"kind": "bars", "unit": "s", "series": ["Before", "After"], "items": [{"label": "Install", "values": [30, 8]}, {"label": "Test", "values": [90, 34]}], "mark": "Test"}},
+      {"heading": "Over time", "takeaway": "The drop holds week to week.", "figure": {"kind": "lines", "unit": "s", "x": ["Mon", "Tue", "Wed", "Thu", "Fri"], "series": [{"name": "Median", "values": [120, 118, 44, 43, 42]}]}},
+      {"heading": "Size against time", "takeaway": "Bigger repos build slower.", "figure": {"kind": "scatter", "x": "Files", "y": "Seconds", "points": [{"label": "api", "x": 200, "y": 20}, {"label": "web", "x": 900, "y": 70}, {"label": "docs", "x": 400, "y": 25}]}},
+      {"heading": "Facts", "takeaway": "Only one row changed tooling.", "figure": {"kind": "table", "columns": ["Repo", "Tool", "Cache", "Runner", "Lang", "Owner", "Since"], "rows": [["api", "uv", "yes", "self", "py", "mark", "2025"], ["web", "vite", "no", "hosted", "ts", "mark", "2026"]], "mark": 2}}
+    ],
+    "notes": ["Sample data, not measured.", "Nothing was checked."]
+  }
+}

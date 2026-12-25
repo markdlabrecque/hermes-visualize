@@ -1,0 +1,12 @@
+name: visualize
+label: Visualize
+kind: standalone
+version: 0.1.0
+author: Mark LaBrecque
+homepage: https://github.com/markdlabrecque/hermes-visualize
+description: "Draws findings and choices inline: charts, tables and clickable tradeoffs."
+provides_tools:
+  - visualize_choose
+  - visualize_explain
+provides_hooks:
+  - pre_llm_call
