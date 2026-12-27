@@ -122,6 +122,7 @@ class Conduit(Base):
                 kinds = {item["kind"] for section in card["sections"] for item in section["items"]}
                 self.assertFalse(kinds & {"table"})
                 for section in card["sections"]:
+                    self.assertLessEqual(len(section["items"]), 6)
                     for item in section["items"]:
                         if item["kind"] == "chart":
                             self.assertEqual(item["chart"]["kind"], "bar")
