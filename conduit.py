@@ -120,13 +120,19 @@ def choice(identifier: str, questions: list) -> dict:
             if picked:
                 head.append(_text(f"Recommended: {picked[0]}", "caption"))
             sections.append({"items": head})
-            sections.append({"layout": "grid", "columns": columns, "items": [
-                {"kind": "text", "role": "caption", "tone": "good", "text": "\u00b7",
-                 "bind": [{"to": "text", "expr": f"s{n}_{i}"}]} for i in range(len(options))]})
-            sections.append({"layout": "grid", "columns": columns, "items": [
-                {"kind": "chart", "label": _clip(o["name"], 40),
-                 "chart": {"kind": "bar", "labels": criteria,
-                           "series": [{"name": _clip(o["name"], 40), "values": o["scores"]}]}} for o in options]})
+            # One grid that fills row by row: a row of "Selected" labels, then the row of charts under them, and so on,
+            # so with four options (two columns) each chart row has its own label row. Two grids would put every
+            # label above the first row of charts.
+            cells = []
+            for row in range(0, len(options), columns):
+                chunk = range(row, min(row + columns, len(options)))
+                cells += [{"kind": "text", "role": "caption", "tone": "good", "text": "\u00b7",
+                           "bind": [{"to": "text", "expr": f"s{n}_{i}"}]} for i in chunk]
+                cells += [{"kind": "chart", "label": _clip(options[i]["name"], 40),
+                           "chart": {"kind": "bar", "labels": criteria,
+                                     "series": [{"name": _clip(options[i]["name"], 40), "values": options[i]["scores"]}]}}
+                          for i in chunk]
+            sections.append({"layout": "grid", "columns": columns, "items": cells})
             sections.append({"items": [
                 {"kind": "field", "id": f"q{n}", "input": "segmented", "label": f"Question {n}: your pick",
                  "options": [o["name"] for o in options], "bind": [{"to": "value", "expr": f"q{n}"}]},
