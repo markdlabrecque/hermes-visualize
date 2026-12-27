@@ -5,6 +5,8 @@ A `::preview` page can't send from Conduit, so a choice is a card with fields an
 
 from __future__ import annotations
 
+import json
+
 from .spec import number
 
 # The phone draws charts inside a composed card (kind chart), and standalone line, bar, area and pie cards, 24
@@ -93,32 +95,45 @@ def explanation(args: dict) -> dict:
 
 
 def choice(identifier: str, questions: list) -> dict:
+    """One card per two questions. Each question is a heading, a bar chart of its scores, and radio-style buttons.
+
+    Conduit cards have no hover, so picking an option marks it in that question's chart (a ▶ before its name) through the
+    card's own state: `q<n>` holds the pick and `derive` rebuilds the chart's labels from it, on the device.
+    """
     cards = []
     groups = [questions[i:i + PER_CARD] for i in range(0, len(questions), PER_CARD)]
     for at, group in enumerate(groups):
-        sections = []
+        sections, state, names, derived = [], [], [], []
         for offset, question in enumerate(group):
             n = at * PER_CARD + offset + 1
             options = question["options"]
-            # The scores are a bar chart right under the question: one group per option, one bar per criterion.
+            labels = [_clip(o["name"], 24) for o in options]
             criteria = question["criteria"]
-            chart = {"kind": "bar", "labels": [_clip(o["name"], 24) for o in options],
+            chart = {"kind": "bar", "labels": labels,
                      "series": [{"name": _clip(c, 40), "values": [o["scores"][i] for o in options]}
                                 for i, c in enumerate(criteria)]}
             picked = [o["name"] for o in options if o.get("default")]
+            # A pick longer than 24 characters is still matched whole; only the chart's label is clipped.
+            names.append(f"const N{n}={json.dumps([[o['name'], l] for o, l in zip(options, labels)])};")
+            derived.append(f"l{n}:mark(N{n},s.q{n})")
+            state.append({"name": f"q{n}", "text": "none"})
             items = [_text(f"{n}. {question['question']}", "heading"),
-                     {"kind": "chart", "label": "Scores out of 5", "chart": chart}]
+                     {"kind": "chart", "label": "Scores out of 5", "chart": chart,
+                      "bind": [{"to": "labels", "expr": f"l{n}"}]}]
             if picked:
                 items.append(_text(f"Recommended: {picked[0]}", "caption"))
             sections.append({"items": [
                 *items,
-                {"kind": "field", "id": f"q{n}", "input": "choice", "label": f"Question {n}: your pick",
-                 "options": [o["name"] for o in options]},
+                {"kind": "field", "id": f"q{n}", "input": "segmented", "label": f"Question {n}: your pick",
+                 "options": [o["name"] for o in options], "bind": [{"to": "value", "expr": f"q{n}"}]},
                 {"kind": "field", "id": f"other{n}", "input": "text", "label": f"Question {n}: something else"}]})
             sections.append({"more": True, "items": [
                 _text(f"{o['name']}. Gets: {o['gets']}. Gives up: {o['gives']}.") for o in options]})
+        code = "\n".join([*names, 'const mark=(ns,p)=>ns.map(([n,l])=>n===p?"\u25b6 "+l:l);',
+                          "function derive(s){return {" + ",".join(derived) + "};}"])
         part = f" ({at + 1} of {len(groups)})" if len(groups) > 1 else ""
         live = f"visualize-{identifier}-{at + 1}"
         cards.append({"type": "composed", "title": f"Your call{part}", "live": live, "sections": sections,
+                      "state": state, "code": code,
                       "actions": [{"label": "Confirm", "action": "tap", "style": "primary", "id": live}]})
     return {"title": "Choose", "cards": cards}
