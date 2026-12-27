@@ -34,7 +34,7 @@ To remove: `hermes plugins disable visualize`, then delete the link. Switch both
 | --- | --- |
 | Desktop and Webapp, desktop half on | Native card (`::visualize`), sent answers stay marked. |
 | Desktop and Webapp, desktop half off or absent | HTML card (`::preview`). Confirm works, 500 characters a send. |
-| Conduit (phone) | Native `conduit_show` cards. No radar or grid: scores are text. Two questions per card, each card with its own Confirm. Scatter plots and lines over 24 points become tables. |
+| Conduit (phone) | Native `conduit_show` cards. No radar or grid: each question gets a bar chart of its scores, right under it. Two questions per card, each card with its own Confirm. Scatter plots and lines over 24 points become tables. |
 | Terminal, messaging | Markdown. |
 
 The surface is guessed from the connection, and the agent can set it (`surface`). "Desktop half on" means one pinged

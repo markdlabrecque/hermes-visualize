@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from .spec import number
 
-# The phone's Conduit draws no chart or table inside a composed card, only line, bar, area and pie charts, and 24
+# The phone draws charts inside a composed card (kind chart), and standalone line, bar, area and pie cards, 24
 # labels at most (learned from `conduit_show` itself). So figures are cards of their own, and what it can't chart is a
 # table. Two questions to a card keeps under its 6 fields and 8 sections.
 PER_CARD = 2
@@ -100,10 +100,18 @@ def choice(identifier: str, questions: list) -> dict:
         for offset, question in enumerate(group):
             n = at * PER_CARD + offset + 1
             options = question["options"]
-            scores = [_text(f"{o['name']}{' (recommended)' if o.get('default') else ''}: " + " · ".join(
-                f"{c} {s}/5" for c, s in zip(question["criteria"], o["scores"]))) for o in options]
-            sections.append({"items": [_text(f"{n}. {question['question']}", "heading"), *scores]})
+            # The scores are a bar chart right under the question: one group per option, one bar per criterion.
+            criteria = question["criteria"]
+            chart = {"kind": "bar", "labels": [_clip(o["name"], 24) for o in options],
+                     "series": [{"name": _clip(c, 40), "values": [o["scores"][i] for o in options]}
+                                for i, c in enumerate(criteria)]}
+            picked = [o["name"] for o in options if o.get("default")]
+            items = [_text(f"{n}. {question['question']}", "heading"),
+                     {"kind": "chart", "label": "Scores out of 5", "chart": chart}]
+            if picked:
+                items.append(_text(f"Recommended: {picked[0]}", "caption"))
             sections.append({"items": [
+                *items,
                 {"kind": "field", "id": f"q{n}", "input": "choice", "label": f"Question {n}: your pick",
                  "options": [o["name"] for o in options]},
                 {"kind": "field", "id": f"other{n}", "input": "text", "label": f"Question {n}: something else"}]})

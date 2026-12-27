@@ -120,7 +120,12 @@ class Conduit(Base):
             if card["type"] == "composed":
                 self.assertLessEqual(len(card["sections"]), 8)
                 kinds = {item["kind"] for section in card["sections"] for item in section["items"]}
-                self.assertFalse(kinds & {"chart", "table"})
+                self.assertFalse(kinds & {"table"})
+                for section in card["sections"]:
+                    for item in section["items"]:
+                        if item["kind"] == "chart":
+                            self.assertEqual(item["chart"]["kind"], "bar")
+                            self.assertLessEqual(len(item["chart"]["labels"]), 24)
             if card["type"] == "chart":
                 self.assertIn(card["chart"]["kind"], ("line", "bar"))
                 self.assertLessEqual(len(card["chart"]["labels"]), 24)
