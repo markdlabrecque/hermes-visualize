@@ -116,7 +116,9 @@ def choice(identifier: str, questions: list) -> dict:
             # A pick longer than 24 characters is still matched whole; only the chart's label is clipped.
             names.append(f"const N{n}={json.dumps([[o['name'], l] for o, l in zip(options, labels)])};")
             derived.append(f"l{n}:mark(N{n},s.q{n})")
-            state.append({"name": f"q{n}", "text": "none"})
+            # Starts on the recommended option, else the first. A starting value that is not one of the options makes
+            # the app add an extra "–" segment for "nothing picked", so there is always a real pick.
+            state.append({"name": f"q{n}", "text": (picked or [options[0]["name"]])[0]})
             items = [_text(f"{n}. {question['question']}", "heading"),
                      {"kind": "chart", "label": "Scores out of 5", "chart": chart,
                       "bind": [{"to": "labels", "expr": f"l{n}"}]}]
