@@ -176,7 +176,9 @@ function radar(criteria, option, index) {
     return [Math.cos(angle) * r, Math.sin(angle) * r]
   }
   const shape = r => criteria.map((_, i) => at(i, r(i)).join(',')).join(' ')
-  return el('svg', {
+  // The graph sits in a box that is always there (a transparent 2px border, so nothing moves) and turns white while its
+  // option is hovered or picked: see `GRAPH_BOX`.
+  return el('div', { className: 'viz-graph', style: { border: '2px solid transparent', borderRadius: 8, padding: 4 } }, el('svg', {
     role: 'img',
     'aria-label': criteria.map((c, i) => `${c} ${option.scores[i]}`).join(', '),
     viewBox: '-150 -88 300 176',
@@ -187,8 +189,10 @@ function radar(criteria, option, index) {
     ...criteria.map((criterion, i) => {
       const [x, y] = at(i, 72)
       return svgText(x, y + 4, Math.abs(x) < 5 ? 'middle' : x > 0 ? 'start' : 'end', criterion, criterion)
-    }))
+    })))
 }
+
+const GRAPH_BOX = '.viz-option:hover .viz-graph, .viz-option[aria-pressed=true] .viz-graph { border-color: #fff !important }'
 
 const optionName = (option, index) =>
   el('span', { className: 'inline-flex flex-wrap items-center gap-1.5' },
@@ -205,7 +209,7 @@ function optionButton(option, index, picked, onPick, extra) {
     type: 'button',
     'aria-pressed': on,
     onClick: () => onPick(option.name),
-    className: 'flex cursor-pointer flex-col gap-1.5 rounded-lg p-2 text-left break-words',
+    className: 'viz-option flex cursor-pointer flex-col gap-1.5 rounded-lg p-2 text-left break-words',
     style: { border: `1px solid ${on ? color(index) : rule}`, boxShadow: on ? `0 0 0 1px ${color(index)}` : 'none' }
   }, optionName(option, index), extra)
 }
@@ -263,6 +267,7 @@ function Choice({ id, questions, sent, sessionId }) {
 
   return div(
     'flex flex-col gap-4',
+    el('style', {}, GRAPH_BOX),
     ...questions.map((question, at) => {
       const answer = answers[at]
       const picked = answer && 'name' in answer ? answer.name : null

@@ -38,6 +38,8 @@ background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywher
 .option[aria-pressed=true]{border-color:var(--k);box-shadow:0 0 0 1px var(--k)}
 .tag{font-style:normal;font-size:.8em;padding:0 6px;border:1px solid var(--line);border-radius:1rem;color:var(--c0)}
 .radar{width:100%;overflow:visible}
+.graph{border:2px solid transparent;border-radius:8px;padding:4px}
+.option:hover .graph,.option[aria-pressed=true] .graph{border-color:#fff}
 .plot{display:grid;border-bottom:2px solid var(--line);border-left:2px solid var(--line)}
 .cell{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;padding:4px;
 border-top:1px dashed var(--line);border-right:1px dashed var(--line)}.end{text-align:right}
@@ -229,7 +231,7 @@ def _question(q: int, question: dict, answer: dict | None, other_max: int) -> st
                  f'<div class="quiet end">{e(criteria[1])} →</div></div>')
     else:
         chart = '<div class="options">' + "".join(
-            _button(q, o, option, _name(option) + _radar(criteria, option), option["name"] == picked)
+            _button(q, o, option, _name(option) + '<div class="graph">' + _radar(criteria, option) + '</div>', option["name"] == picked)
             for o, option in enumerate(options)) + "</div>"
     tradeoffs = "".join(f'<p><b>{e(o["name"])}</b><br>Gets: {e(o["gets"])}<br>'
                         f'<span class="quiet">Gives up: {e(o["gives"])}</span></p>' for o in options)
